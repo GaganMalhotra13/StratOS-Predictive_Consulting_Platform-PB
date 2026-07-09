@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
-import { COLORS, FONTS } from "theme/constants";
+import { COLORS } from "theme/constants";
 
 const CorruptionChip = ({ isCorrupt, size = "sm" }) => {
   const healthyConfig = {
