@@ -209,10 +209,7 @@ deleteBenchmark: build.mutation({
   invalidatesTags: ["Benchmark"],
 }),
 // ── AI ────────────────────────────────────────────────────────────────────────
-// getAssessmentInsight: build.query({
-//   query: (id) => `/api/assessments/${id}/insight`,
-  // transformResponse: (res) => res.data,
-// }),
+
 getAuditRecommendation: build.query({
   query: (id) => `/api/audits/${id}/recommend`,
   transformResponse: (res) => res.data,
