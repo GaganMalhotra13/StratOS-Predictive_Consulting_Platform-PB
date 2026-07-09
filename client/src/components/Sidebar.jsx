@@ -4,7 +4,7 @@ import {
   ListItemButton, ListItemIcon, ListItemText, Typography,
 } from "@mui/material";
 import {
-  ChevronLeft, ChevronRightOutlined,
+  ChevronLeft, 
   DashboardOutlined, NotificationsOutlined,
   PublicOutlined, ReceiptLongOutlined,
   TimelineOutlined, ScatterPlotOutlined,
@@ -15,7 +15,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import FlexBetween from "./FlexBetween";
-import { COLORS, FONTS, MOTION } from "theme/constants";
+import { COLORS, FONTS } from "theme/constants";
 
 const NAV_SECTIONS = [
   {
