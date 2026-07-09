@@ -1,44 +1,28 @@
 {
-  "name": "client",
-  "version": "0.1.0",
-  "private": true,
-  "license": "MIT",
+  "name": "stratos-client",
+  "version": "1.0.0",
   "author": "Gagan Malhotra",
-  "description": "Modern Full Stack Admin Dashboard using MERN",
-  "keywords": [
-    "reactjs",
-    "react",
-    "admin-app",
-    "mern",
-    "mongodb",
-    "modern-ui/ux",
-    "js",
-    "javascript",
-    "html",
-    "css"
-  ],
+  "description": "StratOS Diagnostic Intelligence Platform — Frontend",
+  "private": true,
   "dependencies": {
     "@emotion/react": "^11.10.6",
     "@emotion/styled": "^11.10.6",
-    "@mui/icons-material": "^5.11.11",
-    "@mui/material": "^5.11.13",
-    "@mui/x-data-grid": "5.17.13",
-    "@nivo/bar": "^0.80.0",
-    "@nivo/core": "^0.80.0",
-    "@nivo/geo": "^0.80.0",
-    "@nivo/line": "^0.80.0",
-    "@nivo/pie": "^0.80.0",
+    "@mui/icons-material": "^5.11.16",
+    "@mui/material": "^5.12.0",
+    "@mui/x-data-grid": "^6.0.4",
+    "@nivo/core": "^0.83.1",
+    "@nivo/geo": "^0.83.1",
+    "@nivo/tooltip": "^0.99.0",
     "@reduxjs/toolkit": "^1.9.3",
-    "@testing-library/jest-dom": "^5.14.1",
-    "@testing-library/react": "^13.0.0",
-    "@testing-library/user-event": "^13.2.1",
+    "framer-motion": "^12.42.0",
     "react": "^18.2.0",
-    "react-datepicker": "^8.3.0",
     "react-dom": "^18.2.0",
+    "react-hot-toast": "^2.6.0",
     "react-redux": "^8.0.5",
-    "react-router-dom": "6",
+    "react-router-dom": "^6.10.0",
     "react-scripts": "5.0.1",
-    "web-vitals": "^2.1.0"
+    "recharts": "^2.5.0",
+    "topojson-client": "^3.1.0"
   },
   "scripts": {
     "start": "react-scripts start",
@@ -48,8 +32,7 @@
   },
   "eslintConfig": {
     "extends": [
-      "react-app",
-      "react-app/jest"
+      "react-app"
     ]
   },
   "browserslist": {
@@ -63,6 +46,5 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  },
-  "devDependencies": {}
+  }
 }

@@ -1,6 +1,6 @@
 {
-  "short_name": "ECOMVISION",
-  "name": "ECOMVISION - Admin Dashbord",
+  "short_name": "StratOS",
+  "name": "StratOS — Diagnostic Intelligence Platform",
   "icons": [
     {
       "src": "favicon.ico",
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#0F1117",
+  "background_color": "#0F1117"
 }

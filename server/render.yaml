@@ -1,0 +1,61 @@
+# server/render.yaml
+# Render.com deployment configuration for StratOS backend.
+# Place this file in the /server directory.
+
+services:
+  - type: web
+    name: stratos-api
+    runtime: node
+    region: singapore          # closest to India — lowest latency
+    plan: free
+    rootDir: server            # relative to repo root
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+
+    envVars:
+      # ── Required — set these in Render dashboard ─────────────────────────
+      - key: MONGO_URL
+        sync: false            # set manually in dashboard, never commit
+
+      - key: JWT_SECRET
+        sync: false            # must be 32+ characters, set in dashboard
+
+      - key: NODE_ENV
+        value: production
+
+      - key: PORT
+        value: 5001
+
+      - key: FRONTEND_URL
+        sync: false            # your Vercel URL, set after frontend deploys
+
+      # ── JWT config ────────────────────────────────────────────────────────
+      - key: JWT_EXPIRES_IN
+        value: 24h
+
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+
+      - key: BCRYPT_ROUNDS
+        value: 12
+
+      # ── Rate limiting ─────────────────────────────────────────────────────
+      - key: RATE_LIMIT_WINDOW_MS
+        value: 900000          # 15 minutes
+
+      - key: RATE_LIMIT_MAX
+        value: 100
+
+      - key: AUTH_RATE_LIMIT_MAX
+        value: 10
+
+      # ── AI (Gemini — already in env, set here too) ────────────────────────
+      - key: AI_PROVIDER
+        value: gemini
+
+      - key: AI_API_KEY
+        sync: false            # your Gemini key from aistudio.google.com
+
+      - key: AI_MODEL
+        value: gemini-1.5-flash

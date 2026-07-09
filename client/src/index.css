@@ -1,152 +1,227 @@
-/* Google Font - Inter */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+/* ─────────────────────────────────────────────────────────────────────────────
+   StratOS Global Styles
+   Font usage rules:
+     Sora         → headings that earn attention (h1–h4, KPI numbers)
+     Inter        → everything humans read (body, labels, buttons, nav)
+     JetBrains    → data values, scores, codes, status labels
+   ───────────────────────────────────────────────────────────────────────────── */
 
-/* Default CSS */
-html,
-body,
-#root,
-.app {
+/* ── Reset ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root, .app {
   height: 100%;
   width: 100%;
-  font-family: "Inter", sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #0F1117;
+  color: #EBEBEB;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-}
+/* ── Scrollbar ─────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.07); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,255,209,0.2); }
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.07) transparent; }
 
-/* Track */
-::-webkit-scrollbar-track {
-  background: #21295c;
-}
+/* ── Selection ─────────────────────────────────────────────────────────────── */
+::selection { background: rgba(0,255,209,0.13); color: #00FFD1; }
 
-/* Handle */
-::-webkit-scrollbar-thumb {
-  background: #7a7f9d;
-}
+/* ── Links ─────────────────────────────────────────────────────────────────── */
+a { color: inherit; text-decoration: none; }
 
-/* Handle on hover */
-::-webkit-scrollbar-thumb:hover {
-  background: #717cc1;
-}
+/* ── Sora heading classes — use on h1-h4 equivalent elements ──────────────── */
+.sora { font-family: 'Sora', Inter, sans-serif !important; }
 
-/* Date Picker */
-.custom-datepicker {
-  padding: 8px 12px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 14px;
-  background-color: #fff;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.2s ease;
+.display-xl {
+  font-family: 'Sora', Inter, sans-serif;
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
 }
-
-.custom-datepicker:focus {
-  border-color: #1976d2;
-  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+.display-lg {
+  font-family: 'Sora', Inter, sans-serif;
+  font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
 }
-
-.custom-calendar {
-  font-family: inherit;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+.display-md {
+  font-family: 'Sora', Inter, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
-
-.custom-calendar .react-datepicker__header {
-  background-color: #f5f5f5;
-  border-bottom: 1px solid #e0e0e0;
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
-  padding-top: 12px;
-  border-bottom: none;
-}
-
-.custom-calendar .react-datepicker__day--selected {
-  background-color: #1976d2;
-  color: white;
-}
-
-.custom-calendar .react-datepicker__day--in-range {
-  background-color: rgba(25, 118, 210, 0.6);
-}
-
-.custom-calendar .react-datepicker__day--keyboard-selected {
-  background-color: rgba(25, 118, 210, 0.5);
-}
-
-.custom-calendar .react-datepicker__day:hover {
-  background-color: rgba(25, 118, 210, 0.3);
-}
-
-/* Month and Year Dropdown Styles */
-.custom-calendar .react-datepicker__month-dropdown-container,
-.custom-calendar .react-datepicker__year-dropdown-container {
-  margin: 0 5px;
-}
-
-.custom-calendar .react-datepicker__month-select,
-.custom-calendar .react-datepicker__year-select {
-  padding: 5px 8px;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  font-size: 14px;
-  color: #21295c;
-  background-color: #fff;
-  cursor: pointer;
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.custom-calendar .react-datepicker__month-select:hover,
-.custom-calendar .react-datepicker__year-select:hover {
-  border-color: #1976d2;
-}
-
-.custom-calendar .react-datepicker__month-select:focus,
-.custom-calendar .react-datepicker__year-select:focus {
-  border-color: #1976d2;
-  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
-}
-
-.custom-calendar .react-datepicker__month-select option,
-.custom-calendar .react-datepicker__year-select option {
-  padding: 8px;
-  background-color: #fff;
-  color: #21295c;
-}
-
-.custom-calendar .react-datepicker__current-month {
+.display-sm {
+  font-family: 'Sora', Inter, sans-serif;
+  font-size: 1.15rem;
   font-weight: 600;
-  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
-.custom-calendar .react-datepicker__navigation {
-  top: 12px;
+/* ── Gradient text — Sora headings only ───────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, #00FFD1 0%, #00d4b0 40%, #00FFD1 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradShift 4s ease infinite;
+}
+@keyframes gradShift {
+  0%   { background-position: 0% 50%;   }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%;   }
 }
 
-/* Day styles improvements */
-.custom-calendar .react-datepicker__day {
-  margin: 0.2rem;
-  width: 2rem;
-  line-height: 2rem;
-  border-radius: 0.3rem;
-  color: #21295c;
+/* ── Dot mesh — landing/hero sections only ────────────────────────────────── */
+.bg-mesh {
+  background-image: radial-gradient(rgba(0,255,209,0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-.custom-calendar .react-datepicker__day--today {
-  font-weight: 600;
-  color: #1976d2;
+/* ── Page transition ───────────────────────────────────────────────────────── */
+.page-enter {
+  animation: pageIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+  to   { opacity: 1; transform: translateY(0);    filter: blur(0);   }
 }
 
-.custom-calendar .react-datepicker__day--selected,
-.custom-calendar .react-datepicker__day--in-selecting-range,
-.custom-calendar .react-datepicker__day--in-range {
-  background-color: #1976d2;
-  color: #fff;
+/* ── MUI overrides ─────────────────────────────────────────────────────────── */
+
+.MuiMenuItem-root {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 13px !important;
+  color: #9CA3AF !important;
+}
+.MuiMenuItem-root:hover,
+.MuiMenuItem-root.Mui-selected {
+  background-color: rgba(0,255,209,0.06) !important;
+  color: #fff !important;
 }
 
-.custom-calendar .react-datepicker__day--disabled {
-  color: #ccc;
+/* Tooltip */
+.MuiTooltip-tooltip {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+  background: rgba(10,10,15,0.97) !important;
+  border: 1px solid rgba(255,255,255,0.07) !important;
+  border-radius: 6px !important;
+  padding: 6px 10px !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.45) !important;
+  color: #9CA3AF !important;
+}
+.MuiTooltip-arrow { color: rgba(10,10,15,0.97) !important; }
+
+/* Inputs */
+.MuiOutlinedInput-root {
+  background-color: rgba(255,255,255,0.022) !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  color: #EBEBEB !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(255,255,255,0.07) !important;
+  transition: border-color 0.18s !important;
+}
+.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(255,255,255,0.14) !important;
+}
+.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: rgba(0,255,209,0.38) !important;
+  box-shadow: 0 0 0 3px rgba(0,255,209,0.055) !important;
+  border-width: 1px !important;
+}
+.MuiInputLabel-root {
+  color: rgba(255,255,255,0.32) !important;
+  font-size: 13px !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.MuiInputLabel-root.Mui-focused { color: rgba(0,255,209,0.65) !important; }
+.MuiFormHelperText-root {
+  font-size: 10px !important;
+  color: rgba(255,255,255,0.28) !important;
+  margin-top: 3px !important;
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Select dropdown panel */
+.MuiPaper-root.MuiMenu-paper {
+  background-color: rgba(14,14,20,0.98) !important;
+  border: 1px solid rgba(255,255,255,0.07) !important;
+  backdrop-filter: blur(14px) !important;
+  border-radius: 8px !important;
+}
+
+/* Slider */
+.MuiSlider-root { height: 3px !important; }
+.MuiSlider-rail { background: rgba(255,255,255,0.1) !important; opacity: 1 !important; }
+.MuiSlider-thumb { width: 14px !important; height: 14px !important; }
+.MuiSlider-thumb:hover { box-shadow: 0 0 0 8px rgba(0,255,209,0.1) !important; }
+
+/* Tabs */
+.MuiTabs-root { min-height: 36px !important; }
+.MuiTab-root {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  min-height: 36px !important;
+  padding: 6px 16px !important;
+  font-weight: 500 !important;
+}
+
+/* DataGrid */
+.MuiDataGrid-root {
+  border: 1px solid rgba(255,255,255,0.055) !important;
+  background: transparent !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.MuiDataGrid-columnHeaders { background: rgba(255,255,255,0.018) !important; }
+.MuiDataGrid-columnHeaderTitle {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  color: rgba(255,255,255,0.32) !important;
+  text-transform: uppercase !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.MuiDataGrid-cell {
+  border-bottom: 1px solid rgba(255,255,255,0.038) !important;
+  font-size: 12px !important;
+  color: #9CA3AF !important;
+}
+.MuiDataGrid-row:hover { background: rgba(0,255,209,0.022) !important; }
+.MuiDataGrid-footerContainer {
+  border-top: 1px solid rgba(255,255,255,0.055) !important;
+  background: transparent !important;
+}
+
+/* Dialog */
+.MuiDialog-paper { background-image: none !important; }
+.MuiDialogTitle-root { font-family: 'Inter', sans-serif !important; }
+.MuiDialogContent-root { padding-top: 0.5rem !important; }
+
+/* Alert */
+.MuiAlert-root {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+}
+
+/* Button */
+.MuiButton-root {
+  font-family: 'Inter', sans-serif !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
 }

@@ -1,42 +1,62 @@
 {
-  "name": "server",
+  "name": "stratos-server",
+  "author": "Gagan Malhotra",
   "version": "1.0.0",
-  "author": "Gagan",
-  "description": "Modern Full Stack Admin Dashboard using MERN",
-  "keywords": [
-    "reactjs",
-    "react",
-    "admin-app",
-    "mern",
-    "mongodb",
-    "modern-ui/ux",
-    "js",
-    "javascript",
-    "html",
-    "css"
-  ],
+  "description": "StratOS Diagnostic Intelligence Platform — Backend API",
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "seed": "node data/seed.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
   },
-  "license": "MIT",
+  "jest": {
+    "testEnvironment": "node",
+    "transform": {},
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ],
+    "testTimeout": 10000,
+    "collectCoverageFrom": [
+      "services/**/*.js",
+      "controllers/**/*.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "functions": 60,
+        "lines": 60
+      }
+    }
+  },
   "dependencies": {
-    "bcrypt": "^6.0.0",
-    "body-parser": "^1.20.3",
+    "@anthropic-ai/sdk": "^0.110.0",
+    "@google/generative-ai": "^0.24.1",
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^1.20.1",
     "cookie-parser": "^1.4.7",
-    "cors": "^2.8.5",
-    "country-iso-2-to-3": "^1.1.0",
-    "dotenv": "^16.0.3",
-    "express": "^4.20.0",
-    "express-rate-limit": "^6.7.0",
-    "helmet": "^6.0.1",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.18.2",
+    "express-async-errors": "^3.1.1",
+    "express-rate-limit": "^8.5.2",
+    "express-validator": "^7.3.2",
+    "helmet": "^6.2.0",
     "jsonwebtoken": "^9.0.3",
-    "lodash": "^4.17.23",
-    "mongoose": "^8.9.5",
-    "morgan": "^1.10.0",
-    "nodemon": "^2.0.21"
+    "mongoose": "^7.8.10",
+    "morgan": "^1.11.0",
+    "node-cron": "^4.5.0",
+    "node-fetch": "^3.3.2",
+    "openai": "^6.45.0",
+    "uuid": "^14.0.1",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.4.1",
+    "jest": "^30.4.2",
+    "nodemon": "^2.0.20"
   }
 }

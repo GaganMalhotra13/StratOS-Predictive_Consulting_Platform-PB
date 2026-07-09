@@ -1,180 +1,157 @@
-import express from "express";
-import bodyParser from "body-parser";
-import mongoose from "mongoose";
-import cors from "cors";
-import dotenv from "dotenv";
-import helmet from "helmet";
-import morgan from "morgan";
-import cookieParser from "cookie-parser";
-import analyticsRoutes from "./routes/analytics.js";
+import "express-async-errors";
+import express       from "express";
+import helmet        from "helmet";
+import cors          from "cors";
+import morgan        from "morgan";
+import dotenv        from "dotenv";
+import cookieParser  from "cookie-parser";
 
-// Routes imports
-import authRoutes from "./routes/auth.js"; 
-import clientRoutes from "./routes/client.js";
-import generalRoutes from "./routes/general.js";
-import managementRoutes from "./routes/management.js";
-import salesRoutes from "./routes/sales.js";
+import connectDB          from "./config/db.js";
+import logger             from "./config/logger.js";
+import { AppError }       from "./middleware/errorHandler.js";
+import { errorHandler }   from "./middleware/errorHandler.js";
+import { globalLimiter }  from "./middleware/rateLimiter.js";
+import {
+  sanitizeInput,
+  preventParamPollution,
+  guardRequestSize,
+  auditLog,
+}                         from "./middleware/security.js";
+import { startAuditScheduler } from "./services/auditScheduler.js";
 
-// Configuration
+import authRoutes         from "./routes/auth.js";
+import assessmentRoutes   from "./routes/assessments.js";
+import auditRoutes        from "./routes/audits.js";
+import dashboardRoutes    from "./routes/dashboard.js";
+import notificationRoutes from "./routes/notifications.js";
+import frameworkRoutes    from "./routes/frameworks.js";
+import benchmarkRoutes    from "./routes/benchmarks.js";
+import { validateEnv } from "./config/validateEnv.js";
+
 dotenv.config();
+
+validateEnv();
 const app = express();
 
-// ✅ PORT DEFINITION (Yahi missing tha!)
-const PORT = process.env.PORT || 5001;
-
-// Middlewares
-app.use(express.json());
-app.use(helmet());
-app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
-app.use(morgan("common"));
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(cookieParser());
-
-// CORS FIX: Render deploy ke liye origin baad mein badal sakte ho
-app.use(cors({
-  origin: [
-    "http://localhost:3000", 
-    "https://restro-pulse-dynamic-dashboard.vercel.app"
-  ], 
-  credentials: true, 
+// ── Security headers ──────────────────────────────────────────────────────────
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  contentSecurityPolicy:     false,
+  hsts: {
+    maxAge:            31536000,
+    includeSubDomains: true,
+    preload:           true,
+  },
 }));
 
-// Routes Setup
-app.use("/auth", authRoutes); 
-app.use("/client", clientRoutes);
-app.use("/general", generalRoutes);
-app.use("/management", managementRoutes);
-app.use("/sales", salesRoutes);
-app.use("/analytics", analyticsRoutes);
+// ── CORS ──────────────────────────────────────────────────────────────────────
+const ALLOWED_ORIGINS = [
+  "http://localhost:3000",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
 
-// Mongoose Setup
-const MONGO_URL = process.env.MONGO_URL;
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (Postman, mobile apps)
+    if (!origin) return callback(null, true);
+    if (ALLOWED_ORIGINS.includes(origin)) {
+      return callback(null, true);
+    }
+    callback(new Error(`CORS blocked: ${origin}`));
+  },
+  credentials:    true,
+  methods:        ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 
-if (!MONGO_URL) {
-    console.error("ERROR: MONGO_URL is missing in Environment Variables!");
+// ── Body parsing ──────────────────────────────────────────────────────────────
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ extended: false, limit: "10kb" }));
+app.use(cookieParser());
+
+// ── Security middleware chain ─────────────────────────────────────────────────
+app.use(guardRequestSize);
+app.use(sanitizeInput);
+app.use(preventParamPollution);
+
+// ── Logging ───────────────────────────────────────────────────────────────────
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("dev"));
+} else {
+  app.use(morgan("combined", {
+    stream: { write: (msg) => logger.info(msg.trim()) },
+  }));
 }
 
-mongoose.connect(MONGO_URL)
-    .then(() => {
-        // ✅ IMPORTANT: "0.0.0.0" added for Render connectivity
-        app.listen(PORT, "0.0.0.0", () => {
-            console.log(`✅ Server running on Port: ${PORT}`);
-        });
-    })
-    .catch((error) => console.log(`${error} did not connect`));
-    // import express from "express";
-// import bodyParser from "body-parser";
-// import mongoose from "mongoose";
-// import cors from "cors";
-// import dotenv from "dotenv";
-// import helmet from "helmet";
-// import morgan from "morgan";
-// import cookieParser from "cookie-parser";
-// import analyticsRoutes from "./routes/analytics.js";
-// // Rate Limiter
-// // import { rateLimiter } from "./middlewares/rateLimiter.js";
+// ── Audit logging ─────────────────────────────────────────────────────────────
+app.use(auditLog);
 
-// // Routes imports
-// import authRoutes from "./routes/auth.js"; // 👈 AUTH ROUTE IMPORT KIYA
-// import clientRoutes from "./routes/client.js";
-// import generalRoutes from "./routes/general.js";
-// import managementRoutes from "./routes/management.js";
-// import salesRoutes from "./routes/sales.js";
+// ── Rate limiting ─────────────────────────────────────────────────────────────
+app.use("/api", globalLimiter);
 
-// // Data imports
-// import User from "./models/User.js";
-// import Product from "./models/Product.js";
-// import ProductStat from "./models/ProductStat.js";
-// import Transaction from "./models/Transaction.js";
-// import OverallStat from "./models/OverallStat.js";
-// import AffiliateStat from "./models/AffiliateStat.js";
-// import {
-//   dataUser,
-//   dataProduct,
-//   dataProductStat,
-//   dataTransaction,
-//   dataOverallStat,
-//   dataAffiliateStat,
-// } from "./data/index.js";
+// ── Health check (public, no auth) ───────────────────────────────────────────
+app.get("/", (req, res) => {
+  res.json({
+    status:  "ok",
+    service: "StratOS API",
+    version: "1.0.0",
+    env:     process.env.NODE_ENV,
+    time:    new Date().toISOString(),
+  });
+});
 
-// // Configuration
-// dotenv.config();
-// const app = express(); // 👈 SIRF EK BAAR DEFINE KARNA HAI
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    uptime: process.uptime(),
+    memory: process.memoryUsage(),
+    time:   new Date().toISOString(),
+  });
+});
 
-// // Middlewares
-// app.use(express.json());
-// app.use(helmet());
-// app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
-// app.use(morgan("common"));
-// app.use("/analytics", analyticsRoutes);
-// app.use(bodyParser.json());
-// app.use(bodyParser.urlencoded({ extended: false }));
-// app.use(cookieParser()); // 👈 COOKIE PARSER ADD KIYA
+// ── Routes ────────────────────────────────────────────────────────────────────
+app.use("/api/auth",          authRoutes);
+app.use("/api/assessments",   assessmentRoutes);
+app.use("/api/audits",        auditRoutes);
+app.use("/api/dashboard",     dashboardRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/frameworks",    frameworkRoutes);
+app.use("/api/benchmarks",    benchmarkRoutes);
 
-// // 🚨 CORS FIX: Ek hi CORS rakha hai, with credentials!
-// app.use(cors({
-//   origin: "http://localhost:3000",
-//   credentials: true, 
-// }));
+// ── 404 ───────────────────────────────────────────────────────────────────────
+app.all("*", (req, res, next) => {
+  next(new AppError(`Route ${req.originalUrl} not found`, 404));
+});
 
-// // Routes Setup
-// app.use("/auth", authRoutes); // 👈 AUTH ROUTE REGISTER KIYA
-// app.use("/client", clientRoutes);
-// app.use("/general", generalRoutes);
-// app.use("/management", managementRoutes);
-// app.use("/sales", salesRoutes);
+// ── Global error handler ──────────────────────────────────────────────────────
+app.use(errorHandler);
 
-// // Mongoose Setup
-// const MONGO_URL = process.env.MONGO_URL;
-// if (!MONGO_URL) {
-//     console.error("ERROR: MONGO_URL is missing in Environment Variables!");
-// }
+// ── Start ─────────────────────────────────────────────────────────────────────
+const PORT = process.env.PORT || 5001;
 
-// mongoose.connect(MONGO_URL)
-//     .then(() => {
-//         app.listen(PORT, () => console.log(`Server running on Port: ${PORT}`));
-//     })
-//     .catch((error) => console.log(`${error} did not connect`));
-// mongoose.connect("MONGO_URL")
-//   .then(() => {
-//     app.listen(PORT, () => console.log(`🚀 Server Port: ${PORT}`));
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    logger.info(
+      `StratOS API — port ${PORT} [${process.env.NODE_ENV}]`
+    );
+  });
+  if (process.env.NODE_ENV !== "test") {
+    startAuditScheduler();
+  }
+};
 
-//     /* FORCE INJECTION - SIRF PRODUCTS */
-//     console.log("Attempting to seed products...");
-//     Product.insertMany(dataProduct)
-//       .then(() => console.log("✅ 13 Products Seeded Successfully!"))
-//       .catch((err) => console.log("❌ Seed Error:", err.message));
+startServer().catch((err) => {
+  logger.error(`Server start failed: ${err.message}`);
+  process.exit(1);
+});
 
-    /* ONLY RUN THIS ONCE TO FILL DATABASE */
-    // User.insertMany(dataUser);
-    // Product.insertMany(dataProduct);
-    // ProductStat.insertMany(dataProductStat);
-    // Transaction.insertMany(dataTransaction);
-    // OverallStat.insertMany(dataOverallStat);
-    // AffiliateStat.insertMany(dataAffiliateStat);
-/* 🚨 QUICK SEED SCRIPT FOR REAL AGGREGATION TESTING */
-    /* Ise ek baar run karke comment kar dena warna har baar data add hoga */
-    // const generateTransactions = async () => {
-    //   console.log("Seeding real-like transactions...");
-    //   const transactions = [];
-    //   for (let i = 0; i < 100; i++) {
-    //     // Random date in last 30 days
-    //     const randomDate = new Date();
-    //     randomDate.setDate(randomDate.getDate() - Math.floor(Math.random() * 30));
-        
-    //     transactions.push({
-    //       amount: Math.floor(Math.random() * 5000) + 500, // 500 se 5500 ka bill
-    //       paymentType: ["cash", "card", "upi"][Math.floor(Math.random() * 3)],
-    //       status: "completed",
-    //       createdAt: randomDate,
-    //       updatedAt: randomDate
-    //     });
-    //   }
-    //   await Transaction.insertMany(transactions);
-    //   console.log("✅ 100 Aggregation-ready Transactions inserted!");
-    // };
-    // generateTransactions();
-  //   console.log("🚀 RestroPulse DB Connected!");
-  // })
-  // .catch((error) => console.log(`${error} did not connect`));
+process.on("unhandledRejection", (err) => {
+  logger.error(`Unhandled Rejection: ${err.message}`);
+  process.exit(1);
+});
+
+process.on("uncaughtException", (err) => {
+  logger.error(`Uncaught Exception: ${err.message}`);
+  process.exit(1);
+});

@@ -1,28 +1,41 @@
 import React from "react";
-import { Typography, Box, useTheme } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { COLORS, FONTS } from "theme/constants";
 
+// ─────────────────────────────────────────────────────────────────────────────
 // Header
-const Header = ({ title, subtitle }) => {
-  // theme
-  const theme = useTheme();
-  return (
-    <Box>
-      {/* Title */}
+// title    → Sora, bold, large — earns visual weight
+// subtitle → Inter, muted — supporting context
+// ─────────────────────────────────────────────────────────────────────────────
+const Header = ({ title, subtitle }) => (
+  <Box>
+    <Typography
+      sx={{
+        fontFamily:    FONTS.display,
+        fontSize:      "1.75rem",
+        fontWeight:    700,
+        letterSpacing: "-0.025em",
+        lineHeight:    1.15,
+        color:         "#fff",
+        mb:            "3px",
+      }}
+    >
+      {title}
+    </Typography>
+    {subtitle && (
       <Typography
-        variant="h2"
-        color={theme.palette.secondary[100]}
-        fontWeight="bold"
-        sx={{ mb: "5px" }}
+        sx={{
+          fontFamily: FONTS.sans,
+          fontSize:   "13px",
+          color:      COLORS.textSecondary,
+          lineHeight: 1.5,
+          fontWeight: 400,
+        }}
       >
-        {title}
-      </Typography>
-
-      {/* Subtitle */}
-      <Typography variant="h5" color={theme.palette.secondary[300]}>
         {subtitle}
       </Typography>
-    </Box>
-  );
-};
+    )}
+  </Box>
+);
 
 export default Header;

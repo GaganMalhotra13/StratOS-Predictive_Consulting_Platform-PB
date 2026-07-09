@@ -1,67 +1,51 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
 import {
-  Box,
-  Divider,
-  Drawer,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-  useTheme,
+  Box, Drawer, IconButton, List, ListItem,
+  ListItemButton, ListItemIcon, ListItemText, Typography,
 } from "@mui/material";
 import {
-  SettingsOutlined,
-  ChevronLeft,
-  ChevronRightOutlined,
-  HomeOutlined,
-  ShoppingCartOutlined,
-  Groups2Outlined,
-  ReceiptLongOutlined,
-  PublicOutlined,
-  PointOfSaleOutlined,
-  TodayOutlined,
-  CalendarMonthOutlined,
-  AdminPanelSettingsOutlined,
-  TrendingUpOutlined,
-  PieChartOutlined,
+  ChevronLeft, ChevronRightOutlined,
+  DashboardOutlined, NotificationsOutlined,
+  PublicOutlined, ReceiptLongOutlined,
+  TimelineOutlined, ScatterPlotOutlined,
+  PieChartOutlined, HubOutlined,
+  BarChartOutlined, CompareArrowsOutlined,
+  TrendingUpOutlined, AssessmentOutlined,
 } from "@mui/icons-material";
+import { useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import FlexBetween from "./FlexBetween";
+import { COLORS, FONTS, MOTION } from "theme/constants";
 
-import { FlexBetween } from ".";
-import profileImage from "assets/profile.png";
-
-// Nav items - URL aur Display Text alag-alag hain
-const navItems = [
-  { text: "Dashboard", route: "dashboard", icon: <HomeOutlined /> },
-  { text: "Restaurant Floor", route: null, icon: null },
-  { text: "Menu & Inventory", route: "products", icon: <ShoppingCartOutlined /> },
-  { text: "Diner Footfall", route: "customers", icon: <Groups2Outlined /> },
-  { text: "Order Billings", route: "transactions", icon: <ReceiptLongOutlined /> },
-  { text: "Financials", route: null, icon: null },
-  { text: "Revenue Overview", route: "overview", icon: <PointOfSaleOutlined /> },
-  { text: "Daily POS", route: "daily", icon: <TodayOutlined /> },
-  { text: "Monthly Ledger", route: "monthly", icon: <CalendarMonthOutlined /> },
-  { text: "Cuisine Sales", route: "breakdown", icon: <PieChartOutlined /> },
-  { text: "Staff Management", route: null, icon: null },
-  { text: "Managers & Cashiers", route: "admin", icon: <AdminPanelSettingsOutlined /> },
-  { text: "Shift Performance", route: "performance", icon: <TrendingUpOutlined /> },
+const NAV_SECTIONS = [
+  {
+    label: "Operations",
+    items: [
+      { text: "Command Center",    path: "dashboard",     icon: DashboardOutlined     },
+      { text: "Assessment Nodes",  path: "nodes",         icon: HubOutlined           },
+      { text: "Diagnostic Ledger", path: "ledger",        icon: ReceiptLongOutlined   },
+      { text: "Audit Pipeline",    path: "audits",        icon: AssessmentOutlined    },
+      { text: "Notifications",     path: "notifications", icon: NotificationsOutlined },
+    ],
+  },
+  {
+    label: "Analytics",
+    items: [
+      { text: "Health Overview",   path: "charts/overview",    icon: TimelineOutlined      },
+      { text: "Risk Matrix",       path: "charts/risk-matrix", icon: ScatterPlotOutlined   },
+      { text: "Breakdown",         path: "charts/breakdown",   icon: PieChartOutlined      },
+      { text: "Geography",         path: "geography",          icon: PublicOutlined        },
+      { text: "Benchmarks",        path: "charts/benchmarks",  icon: BarChartOutlined      },
+      { text: "Compare",           path: "charts/compare",     icon: CompareArrowsOutlined },
+      { text: "Recovery",          path: "charts/recovery",    icon: TrendingUpOutlined    },
+    ],
+  },
 ];
 
-// Sidebar Component
-const Sidebar = ({
-  user,
-  isNonMobile,
-  drawerWidth,
-  isSidebarOpen,
-  setIsSidebarOpen,
-}) => {
+const Sidebar = ({ drawerWidth, isSidebarOpen, setIsSidebarOpen, isNonMobile }) => {
   const { pathname } = useLocation();
+  const navigate     = useNavigate();
   const [active, setActive] = useState("");
-  const navigate = useNavigate();
-  const theme = useTheme();
 
   useEffect(() => {
     setActive(pathname.substring(1));
@@ -76,125 +60,176 @@ const Sidebar = ({
           variant="persistent"
           anchor="left"
           sx={{
-            width: drawerWidth,
+            width:                          drawerWidth,
             "& .MuiDrawer-paper": {
-              color: theme.palette.secondary[200],
-              backgroundColor: theme.palette.background.alt,
-              boxSizing: "border-box",
-              borderWidth: isNonMobile ? 0 : "2px",
-              width: drawerWidth,
-            },
-            "& .MuiDrawer-paper::-webkit-scrollbar": {
-              width: "5px",
+              color:           "#fff",
+              backgroundColor: "#0B0D12",
+              boxSizing:       "border-box",
+              borderRight:     `1px solid ${COLORS.glassBorder}`,
+              width:           drawerWidth,
             },
           }}
         >
-          <Box width="100%">
-            <Box m="1.5rem 2rem 2rem 3rem">
-              <FlexBetween color={theme.palette.secondary.main}>
-                <Box display="flex" alignItems="center" gap="0.5rem">
+          <Box width="100%" height="100%" display="flex" flexDirection="column">
+            {/* Brand */}
+            <Box p="1.4rem 1.6rem 1rem">
+              <FlexBetween>
+                <Box>
                   <Typography
-                    variant="h4"
-                    fontWeight="bold"
-                    onClick={() => {
-                      navigate("/dashboard");
-                      setActive("dashboard");
+                    sx={{
+                      fontFamily:    FONTS.display,
+                      fontSize:      "1.35rem",
+                      fontWeight:    800,
+                      letterSpacing: "-0.03em",
+                      color:         "#fff",
+                      lineHeight:    1,
                     }}
-                    sx={{ cursor: "pointer" }}
                   >
-                    RestroPulse
+                    Strat
+                    <span style={{ color: COLORS.teal }}>OS</span>
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontFamily:    FONTS.mono,
+                      fontSize:      "8px",
+                      fontWeight:    600,
+                      letterSpacing: "0.18em",
+                      color:         COLORS.textDim,
+                      textTransform: "uppercase",
+                      mt:            "2px",
+                    }}
+                  >
+                    APR Intelligence
                   </Typography>
                 </Box>
+
                 {!isNonMobile && (
-                  <IconButton onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
+                  <IconButton onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                    sx={{ color: COLORS.textDim }}>
                     <ChevronLeft />
                   </IconButton>
                 )}
               </FlexBetween>
             </Box>
 
-            <List>
-              {navItems.map(({ text, route, icon }) => {
-                if (!icon) {
-                  return (
-                    <Typography key={text} sx={{ m: "2.25rem 0 1rem 3rem" }}>
-                      {text}
-                    </Typography>
-                  );
-                }
+            {/* Divider */}
+            <Box sx={{ height: "1px", backgroundColor: COLORS.glassBorder, mx: "1.2rem", mb: "0.5rem" }} />
 
-                const targetPath = route;
+            {/* Nav sections */}
+            <Box flex={1} overflow="auto" px="0.8rem">
+              {NAV_SECTIONS.map(({ label, items }) => (
+                <Box key={label} mb="0.5rem">
+                  {/* Section label */}
+                  <Typography
+                    sx={{
+                      fontFamily:    FONTS.sans,
+                      fontSize:      "9px",
+                      fontWeight:    600,
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                      color:         COLORS.textMuted,
+                      px:            "0.75rem",
+                      py:            "0.6rem",
+                      display:       "block",
+                    }}
+                  >
+                    {label}
+                  </Typography>
 
-                return (
-                  <ListItem key={text} disablePadding>
-                    <ListItemButton
-                      onClick={() => {
-                        navigate(`/${targetPath}`);
-                        setActive(targetPath);
-                      }}
-                      sx={{
-                        backgroundColor:
-                          active === targetPath
-                            ? theme.palette.secondary[300]
-                            : "transparent",
-                        color:
-                          active === targetPath
-                            ? theme.palette.primary[600]
-                            : theme.palette.secondary[100],
-                      }}
-                    >
-                      <ListItemIcon
-                        sx={{
-                          ml: "2rem",
-                          color:
-                            active === targetPath
-                              ? theme.palette.primary[600]
-                              : theme.palette.secondary[200],
-                        }}
-                      >
-                        {icon}
-                      </ListItemIcon>
-                      <ListItemText primary={text} />
-                      {active === targetPath && (
-                        <ChevronRightOutlined sx={{ ml: "auto" }} />
-                      )}
-                    </ListItemButton>
-                  </ListItem>
-                );
-              })}
-            </List>
-          </Box>
+                  <List disablePadding>
+                    {items.map(({ text, path, icon: Icon }) => {
+                      const isActive = active === path;
+                      return (
+                        <ListItem key={text} disablePadding sx={{ mb: "1px" }}>
+                          <motion.div style={{ width: "100%" }} whileHover={{ x: 1 }} transition={{ duration: 0.15 }}>
+                            <ListItemButton
+                              onClick={() => { navigate(`/${path}`); setActive(path); }}
+                              sx={{
+                                borderRadius:    "8px",
+                                py:              "0.45rem",
+                                px:              "0.75rem",
+                                backgroundColor: isActive ? "rgba(0,255,209,0.07)" : "transparent",
+                                position:        "relative",
+                                overflow:        "hidden",
+                                transition:      "background-color 0.18s",
+                                "&:hover": {
+                                  backgroundColor: isActive
+                                    ? "rgba(0,255,209,0.1)"
+                                    : "rgba(255,255,255,0.04)",
+                                },
+                              }}
+                            >
+                              {/* Active indicator */}
+                              {isActive && (
+                                <Box sx={{
+                                  position:        "absolute",
+                                  left:            0, top: "20%", bottom: "20%",
+                                  width:           "2.5px",
+                                  borderRadius:    "0 2px 2px 0",
+                                  backgroundColor: COLORS.teal,
+                                  boxShadow:       `0 0 6px ${COLORS.teal}`,
+                                }} />
+                              )}
 
-          <Box pb="1rem">
-            <Divider />
-            <FlexBetween textTransform="none" gap="1rem" m="1.5rem 2rem 0 3rem">
-              <Box
-                component="img"
-                alt="profile"
-                src={profileImage}
-                height="40px"
-                width="40px"
-                borderRadius="50%"
-                sx={{ objectFit: "cover" }}
-              />
-              <Box textAlign="left">
-                <Typography
-                  fontWeight="bold"
-                  fontSize="0.9rem"
-                  sx={{ color: theme.palette.secondary[100] }}
-                >
-                    {user?.name || "GAGAN"}                </Typography>
-                <Typography
-                  fontSize="0.8rem"
-                  sx={{ color: theme.palette.secondary[200] }}
-                >
-                  {user?.occupation || "System Admin"}
+                              <ListItemIcon sx={{ minWidth: "32px" }}>
+                                <Icon sx={{
+                                  fontSize: 17,
+                                  color:    isActive ? COLORS.teal : COLORS.textDim,
+                                  transition: "color 0.18s",
+                                }} />
+                              </ListItemIcon>
+
+                              <ListItemText
+                                primary={text}
+                                primaryTypographyProps={{
+                                  sx: {
+                                    fontFamily:  FONTS.sans,
+                                    fontSize:    "12.5px",
+                                    fontWeight:  isActive ? 600 : 400,
+                                    color:       isActive ? "#fff" : COLORS.textSecondary,
+                                    transition:  "color 0.18s, font-weight 0.18s",
+                                    letterSpacing: "0.005em",
+                                  },
+                                }}
+                              />
+                            </ListItemButton>
+                          </motion.div>
+                        </ListItem>
+                      );
+                    })}
+                  </List>
+                </Box>
+              ))}
+            </Box>
+
+            {/* Bottom — system status */}
+            <Box
+              p="1rem 1.6rem 1.4rem"
+              sx={{ borderTop: `1px solid ${COLORS.glassBorder}` }}
+            >
+              <Box display="flex" alignItems="center" gap="7px">
+                <Box sx={{
+                  width: 6, height: 6, borderRadius: "50%",
+                  backgroundColor: COLORS.teal,
+                  boxShadow: `0 0 6px ${COLORS.teal}`,
+                  animation: "livePulse 2.5s infinite",
+                  "@keyframes livePulse": {
+                    "0%,100%": { opacity: 1 },
+                    "50%":     { opacity: 0.4 },
+                  },
+                }} />
+                <Typography sx={{
+                  fontFamily:    FONTS.mono,
+                  fontSize:      "9px",
+                  fontWeight:    700,
+                  letterSpacing: "0.12em",
+                  color:         COLORS.teal,
+                  textTransform: "uppercase",
+                }}>
+                  System live
                 </Typography>
               </Box>
-              <SettingsOutlined
-                sx={{ color: theme.palette.secondary[300], fontSize: "25px" }}
-              />
-            </FlexBetween>
+            </Box>
           </Box>
         </Drawer>
       )}
