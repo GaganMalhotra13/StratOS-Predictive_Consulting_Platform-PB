@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
 import { motion } from "framer-motion";
-import { HEALTH, FONTS } from "theme/constants";
+import { HEALTH } from "theme/constants";
 
 
 const getConfig = (score) => ({

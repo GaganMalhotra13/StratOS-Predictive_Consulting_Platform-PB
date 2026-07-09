@@ -9,7 +9,7 @@ import {
   ResponsiveContainer, ReferenceLine,
   Cell, CartesianGrid,
 } from "recharts";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   useGetBenchmarksQuery,
   useCreateBenchmarkMutation,
@@ -46,7 +46,7 @@ const BenchmarkTooltip = ({ active, payload, label, baseline }) => {
 
 // ── Benchmark Card ────────────────────────────────────────────────────────────
 const BenchmarkCard = ({ benchmark, onDelete }) => {
-  const [expanded, setExpanded] = useState(false);
+  //const [expanded, setExpanded] = useState(false);
   const hasDeviation = benchmark.deviation !== null;
   const devColor     = benchmark.deviation > 0 ? COLORS.teal : COLORS.red;
 
