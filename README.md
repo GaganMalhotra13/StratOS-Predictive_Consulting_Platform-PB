@@ -6,7 +6,7 @@
 
 ## Live demo
 
-**URL:** https://your-vercel-url.vercel.app  
+**URL:** https://stratos-predictive-consulting.vercel.app/  
 **Credentials:** `admin@stratos.dev` / `Admin@12345`
 
 ---
